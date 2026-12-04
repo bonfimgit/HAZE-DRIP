@@ -47,27 +47,9 @@
   let pagina = 1;
   let requisicaoAtual = 0;
 
-  const CORES = {
-    preto: '#111111',
-    branco: '#f5f5f5',
-    'off-white': '#e8e4dd',
-    cinza: '#777777',
-    vermelho: '#b91c1c',
-    azul: '#1d4ed8',
-    marinho: '#172554',
-    verde: '#166534',
-    bege: '#d6c2a1',
-    marrom: '#5b3a29',
-    rosa: '#f9a8d4',
-    amarelo: '#facc15',
-    roxo: '#6b21a8',
-    laranja: '#ea580c'
-  };
-
-  function corCss(nome) {
-    const chave = String(nome).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    return CORES[chave] || '#777777';
-  }
+  // Cor da bolinha do filtro: mesma tabela da página do produto
+  // (CORES_VARIACAO / corDaVariacao em script.js)
+  const corCss = corDaVariacao;
 
 
   /* ===========================================================
