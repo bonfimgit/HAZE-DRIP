@@ -25,6 +25,121 @@ function escaparHtml(valor) {
 }
 
 /*
+  COR DAS VARIAÇÕES (bolinhas do filtro do catálogo e da página do
+  produto). O painel cadastra a cor pelo nome ("Amarelo Manteiga",
+  "Jeans", "Estampado"); aqui o nome vira a cor da bolinha.
+
+  1. Nome exato na tabela ("verde militar").
+  2. Senão, a palavra mais específica contida no nome:
+     "Amarelo Manteiga" → manteiga; "Azul Escuro" → azul.
+  3. Padrões: Estampado/Colorido = bolinha multicolorida;
+     Jeans/Estonado = azul jeans com degradê.
+  4. Nome desconhecido: cinza. Para incluir uma cor, acrescente
+     aqui (sem acento, minúsculo).
+  Retorna um valor para "background" (cor ou degradê).
+*/
+const CORES_VARIACAO = {
+  preto: '#111111',
+  branco: '#f5f5f5',
+  'off white': '#ece6da',
+  'off-white': '#ece6da',
+  offwhite: '#ece6da',
+  gelo: '#eef1f2',
+  creme: '#f3e9d2',
+  cru: '#efe6d4',
+  natural: '#efe6d4',
+  bege: '#d6c2a1',
+  areia: '#d8c3a5',
+  nude: '#e3c3a8',
+  caqui: '#b5a27a',
+  kaki: '#b5a27a',
+  marrom: '#5b3a29',
+  cafe: '#4b3022',
+  chocolate: '#4a2c20',
+  caramelo: '#a8652a',
+  cinza: '#808080',
+  'cinza claro': '#bdbdbd',
+  'cinza escuro': '#4a4a4a',
+  chumbo: '#3f4347',
+  grafite: '#474a51',
+  mescla: 'linear-gradient(135deg, #9a9a9a 0%, #c9c9c9 50%, #8a8a8a 100%)',
+  prata: '#c0c0c0',
+  vermelho: '#c62828',
+  vinho: '#6d1a2b',
+  bordo: '#6d1a2b',
+  bordeaux: '#6d1a2b',
+  rosa: '#f4a7c6',
+  'rosa claro': '#f9cfe0',
+  'rosa bebe': '#f9cfe0',
+  pink: '#ec4899',
+  salmao: '#f4a582',
+  coral: '#f47a62',
+  lilas: '#c4a5e0',
+  lavanda: '#b9a7e3',
+  roxo: '#6b21a8',
+  azul: '#1d4ed8',
+  'azul claro': '#8cc0ef',
+  'azul bebe': '#a9d3f5',
+  'azul royal': '#2449c7',
+  royal: '#2449c7',
+  'azul marinho': '#172554',
+  marinho: '#172554',
+  'azul escuro': '#1e2f6b',
+  turquesa: '#22b8c4',
+  'verde agua': '#8fd3c4',
+  menta: '#a8e6cf',
+  verde: '#166534',
+  'verde claro': '#6abf69',
+  'verde escuro': '#0f3d24',
+  'verde militar': '#556b2f',
+  militar: '#556b2f',
+  oliva: '#6b7a2f',
+  'verde musgo': '#4a5a2a',
+  musgo: '#4a5a2a',
+  'verde limao': '#a3d42c',
+  amarelo: '#facc15',
+  'amarelo claro': '#f7e08a',
+  manteiga: '#f3e3a1',
+  'amarelo manteiga': '#f3e3a1',
+  mostarda: '#d4a017',
+  dourado: '#c9a227',
+  laranja: '#ea580c',
+  terracota: '#c65d3b',
+  ferrugem: '#a0452a',
+  jeans: 'linear-gradient(135deg, #2f4f7a 0%, #6f8fb8 55%, #3b5b86 100%)',
+  denim: 'linear-gradient(135deg, #2f4f7a 0%, #6f8fb8 55%, #3b5b86 100%)',
+  estonado: 'linear-gradient(135deg, #4a6a94 0%, #a9bfd9 50%, #5d7da6 100%)',
+  'tie dye': 'conic-gradient(#f472b6, #facc15, #34d399, #60a5fa, #a78bfa, #f472b6)',
+  estampado: 'conic-gradient(#ef4444, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444)',
+  estampada: 'conic-gradient(#ef4444, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444)',
+  colorido: 'conic-gradient(#ef4444, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444)',
+  colorida: 'conic-gradient(#ef4444, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444)',
+  multicolor: 'conic-gradient(#ef4444, #facc15, #22c55e, #3b82f6, #a855f7, #ef4444)'
+};
+
+const COR_DESCONHECIDA = '#808080';
+
+// Chaves mais longas primeiro: "verde militar" ganha de "verde"
+const CHAVES_CORES = Object.keys(CORES_VARIACAO).sort((a, b) => b.length - a.length);
+
+function corDaVariacao(nome) {
+
+  const chave = String(nome || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9-]+/g, ' ')
+    .trim();
+
+  if (CORES_VARIACAO[chave]) return CORES_VARIACAO[chave];
+
+  const palavras = ` ${chave.replace(/-/g, ' ')} `;
+  const encontrada = CHAVES_CORES.find(c => palavras.includes(` ${c.replace(/-/g, ' ')} `));
+
+  return encontrada ? CORES_VARIACAO[encontrada] : COR_DESCONHECIDA;
+}
+
+/*
   Imagens do Cloudinary no tamanho certo e em formato automático
   (WebP/AVIF quando o navegador suporta). Outras URLs ficam iguais.
 */
@@ -1643,26 +1758,8 @@ async function carregarVariacoesProduto(produtoId) {
       variacoes.map(variacao => variacao.cor)
     )];
 
-    const mapaCores = {
-  preto: '#111111',
-  branco: '#f5f5f5',
-  cinza: '#777777',
-  vermelho: '#b91c1c',
-  azul: '#1d4ed8',
-  marinho: '#172554',
-  verde: '#166534',
-  bege: '#d6c2a1'
-};
-
-function obterCorCss(nomeCor) {
-
-  const chave = nomeCor
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-
-  return mapaCores[chave] || '#777777';
-}
+// Cor da bolinha: tabela única CORES_VARIACAO (topo deste arquivo)
+const obterCorCss = corDaVariacao;
 
 const nomeCorSelecionada = document.createElement('span');
 
@@ -1686,7 +1783,8 @@ cores.forEach((cor, index) => {
   botaoCor.type = 'button';
   botaoCor.className = 'swatch';
 
-  botaoCor.style.backgroundColor =
+  // background (e não backgroundColor): aceita degradê (Jeans, Estampado)
+  botaoCor.style.background =
     obterCorCss(cor);
 
   botaoCor.title = cor;
