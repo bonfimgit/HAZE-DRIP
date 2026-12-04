@@ -2853,3 +2853,205 @@ body {
 .admin-sidebar {
   overflow-y: auto;
 }
+
+
+/* =============================================================
+   BANNERS DA HOME (banners.html / banners.js)
+============================================================= */
+.admin-banner-medidas ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--admin-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.admin-banner-medidas strong {
+  color: var(--admin-text);
+}
+
+/* Duas imagens lado a lado: computador (larga) e celular (estreita) */
+.admin-banner-imagens {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.admin-banner-imagem {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-banner-imagem-titulo {
+  color: var(--admin-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.admin-banner-imagem-titulo small {
+  color: var(--admin-muted);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Prévia já no formato da tela (sem cortar a arte) */
+.admin-banner-previa {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  border: 1px dashed var(--admin-line);
+  color: var(--admin-muted);
+  font-size: 12px;
+  overflow: hidden;
+}
+
+.admin-banner-previa--desktop { aspect-ratio: 5 / 4; }
+.admin-banner-previa--mobile { aspect-ratio: 9 / 16; max-height: 420px; }
+
+.admin-banner-previa img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.admin-banner-imagem input[type="file"] {
+  color: var(--admin-muted);
+  font-size: 12px;
+  max-width: 100%;
+}
+
+.admin-banner-aviso {
+  color: #f5b041;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-banner-aviso.ok {
+  color: #58d68d;
+}
+
+.admin-banner-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 8px;
+}
+
+.admin-banner-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--admin-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.admin-banner-check[hidden] {
+  display: none;
+}
+
+.admin-banner-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: #fff;
+}
+
+.admin-banner-alerta {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(245, 176, 65, .45);
+  color: #f5b041;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Lista */
+.admin-banners-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-banner-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 14px;
+  border: 1px solid var(--admin-line);
+}
+
+.admin-banner-item.inativo {
+  opacity: .5;
+}
+
+.admin-banner-item-imagens {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-banner-item-imagens .desktop {
+  width: 150px;
+  aspect-ratio: 5 / 4;
+  object-fit: contain;
+  background: #000;
+}
+
+.admin-banner-item-imagens .mobile {
+  width: 54px;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  background: #000;
+}
+
+.admin-banner-item-imagens .sem-imagem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 1px dashed var(--admin-line);
+  color: var(--admin-muted);
+  font-size: 9px;
+  text-align: center;
+}
+
+.admin-banner-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--admin-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.admin-banner-item-info strong {
+  color: var(--admin-text);
+  font-size: 14px;
+}
+
+.admin-banner-item-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-banner-excluir:hover {
+  border-color: #ff5c5c;
+  color: #ff5c5c;
+}
+
+@media (max-width: 760px) {
+  .admin-banner-imagens,
+  .admin-banner-item {
+    grid-template-columns: 1fr;
+  }
+}

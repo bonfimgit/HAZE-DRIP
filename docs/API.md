@@ -27,6 +27,7 @@ Legenda: 🔓 público · 👤 cliente · 🛠️ admin · 👑 somente gerente
 | GET | `/produtos/:id/avaliacoes` | 🔓 | Média, distribuição e avaliações (`pagina`) |
 | GET | `/categorias` | 🔓 | Categorias ativas |
 | GET | `/campanha` | 🔓 | Campanha da Home vigente (404 se não houver) |
+| GET | `/banners` | 🔓 | Banners ativos da Home, na ordem (`imagem_desktop_url`, `imagem_mobile_url`, `link`, `mostrar_desktop`, `mostrar_mobile`) |
 | POST | `/carrinho/validar` | 🔓 | `{ itens: [{ variacao_id, quantidade }] }` → preços atuais, estoque e avisos |
 | POST | `/checkout/cotacao` | 🔓/👤 | `{ itens, cep, estado, cupom, email, servico_frete }` → subtotal, desconto, frete (com `opcoes` dos Correios quando ativos), total |
 | POST | `/checkout` | 🔓/👤 | Cria pedido e pagamento. `{ cliente, endereco \| endereco_id, itens, cupom, servico_frete, metodo_pagamento: "infinitepay", chave_idempotencia }` |
@@ -83,6 +84,7 @@ Legenda: 🔓 público · 👤 cliente · 🛠️ admin · 👑 somente gerente
 | GET | `/admin/estoque/baixo`, `/inventario`, `/movimentacoes` | 🛠️ | Estoque |
 | GET/POST/PUT/DELETE/PATCH | `/admin/categorias`, `/categorias/:id`, `/categorias/:id/reativar` | 🛠️ | Categorias |
 | GET/POST/PUT/DELETE/PATCH | `/admin/campanhas...` | 🛠️ | Campanha da Home e promoções (`inicio_em`, `fim_em`, `desconto_percentual`, `produto_ids`) |
+| GET/POST/PUT/DELETE | `/admin/banners...` | 🛠️ | Banners da Home (multipart: `imagem_desktop` 1200×960 obrigatória ao criar, `imagem_mobile` 1080×1920 opcional, `titulo`, `link`, `ordem`, `mostrar_desktop`, `mostrar_mobile`, `ativo`, `remover_mobile`) |
 | GET/PATCH | `/admin/avaliacoes`, `/admin/avaliacoes/:id` | 🛠️ | Moderação `{ visivel }` |
 | GET | `/admin/pedidos?status=&busca=&alerta=pagamento` | 🛠️ | Pedidos (`alerta=pagamento`: só os com pagamento para revisar) |
 | GET | `/admin/pedidos/:id` | 🛠️ | Detalhe com itens e histórico |
