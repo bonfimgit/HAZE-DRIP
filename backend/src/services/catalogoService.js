@@ -240,7 +240,8 @@ async function facetas({ categorias: escolhidas, drop = false } = {}) {
   );
 
   // Ordem natural de tamanhos de roupa
-  const ORDEM_TAMANHO = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG', 'U', 'ÚNICO'];
+  // Mesma ordem da grade da página do produto (P, M, G, GG, G1)
+  const ORDEM_TAMANHO = ['PP', 'P', 'M', 'G', 'GG', 'G1', 'XG', 'XGG', 'U', 'ÚNICO'];
 
   tamanhos.sort((a, b) => {
     const ia = ORDEM_TAMANHO.indexOf(String(a.valor).toUpperCase());
