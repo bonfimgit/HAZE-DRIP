@@ -27,6 +27,7 @@ const ADMIN_MENU = [
   { href: 'frete.html', texto: 'Frete' },
   { href: 'drops.html', texto: 'Drops' },
   { href: 'campanha.html', texto: 'Campanha' },
+  { href: 'banners.html', texto: 'Banners' }, // banners da Home (computador e celular)
   { href: 'relatorios.html', texto: 'Relatórios', somenteGerente: true },
   { href: 'usuarios.html', texto: 'Usuários', somenteGerente: true }
 ];

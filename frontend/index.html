@@ -366,23 +366,17 @@
         id="hero-slides"
         aria-label="Ver o catálogo de produtos"
       >
-        <picture>
-          <!-- Celular: banner vertical com logo e slogan na própria arte -->
-          <source
-            media="(max-width: 860px)"
-            srcset="../assets/hero-mobile.webp"
-            width="1125"
-            height="2000"
-          >
-          <img
-            class="hero-slide ativo"
-            src="../assets/hero-campaign.webp"
-            alt="Haze Drip. Streetwear de verdade. Feito para quem vive, não para quem assiste."
-            width="1200"
-            height="960"
-            fetchpriority="high"
-          >
-        </picture>
+        <!--
+          Sem banner cadastrado no painel: logo HAZE sobre fundo preto.
+          Os banners (painel > Banners) substituem esta imagem
+          (script.js: montarCarrosselHome).
+        -->
+        <img
+          class="hero-slide hero-slide--inteira hero-slide--logo ativo"
+          src="../assets/haze-logo.png"
+          alt="Haze Drip. Streetwear de verdade. Feito para quem vive, não para quem assiste."
+          fetchpriority="high"
+        >
       </a>
 
       <div class="hero-dots" id="hero-dots" hidden></div>

@@ -21,6 +21,7 @@ const rotasAuthAdmin = require('./routes/admin/auth');
 const rotasProdutosAdmin = require('./routes/admin/produtos');
 const rotasCategoriasAdmin = require('./routes/admin/categorias');
 const rotasCampanhasAdmin = require('./routes/admin/campanhas');
+const rotasBanners = require('./routes/admin/banners'); // painel + GET /banners da loja
 const rotasPedidosAdmin = require('./routes/admin/pedidos');
 const rotasEstoqueAdmin = require('./routes/admin/estoque');
 const rotasUsuariosAdmin = require('./routes/admin/usuarios');
@@ -125,6 +126,7 @@ function criarApp() {
   app.use(rotasProdutosAdmin);
   app.use(rotasCategoriasAdmin);
   app.use(rotasCampanhasAdmin);
+  app.use(rotasBanners);
   app.use(rotasPedidosAdmin);
   app.use(rotasEstoqueAdmin);
   app.use(rotasUsuariosAdmin);

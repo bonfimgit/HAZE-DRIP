@@ -3412,3 +3412,22 @@ body.menu-mobile-ativo{ overflow: hidden; }
 #produto-descricao-completa {
   white-space: pre-line;
 }
+
+
+/* =============================================================
+   BANNERS DA HOME (painel > Banners; script.js: montarCarrosselHome)
+   .hero-slide--inteira: a arte aparece inteira, sem cortar, com
+   fundo preto nas sobras. Usada no celular quando o banner não tem
+   imagem própria para celular, e no logo padrão (sem banners).
+============================================================= */
+.hero-slide--inteira,
+.hero-media img.hero-slide--inteira {
+  /* mais forte que ".hero-media img" (que corta para preencher) */
+  object-fit: contain;
+  background: #000;
+}
+
+/* Logo padrão: menor e centralizado */
+.hero-slide--logo {
+  padding: 12%;
+}

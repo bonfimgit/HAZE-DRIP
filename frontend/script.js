@@ -309,23 +309,34 @@ async function carregarCampanhaHome() {
 
 /* =============================================================
    CARROSSEL DA HOME
-   Slides: imagem da campanha ativa + fotos dos produtos marcados
-   como "Carrossel da Home" no painel (independente do destaque).
-   Sem nenhuma, fica a imagem padrão do HTML.
-   Qualquer slide leva ao catálogo. Troca a cada 5 s e pausa
-   com o mouse em cima, com foco do teclado ou com a aba oculta.
+   Slides, nesta ordem:
+   1. imagem da campanha ativa (se houver);
+   2. banners cadastrados no painel (Banners), cada um com imagem
+      para computador e, opcionalmente, para celular;
+   3. só se não houver nenhum banner: fotos dos produtos marcados
+      como "Carrossel da Home" (forma antiga, mantida até a loja
+      cadastrar banners).
+   Sem nada disso, fica o logo HAZE do HTML.
+
+   Nunca corta a arte no celular: banner sem imagem própria para
+   celular aparece inteiro (classe .hero-slide--inteira), com fundo
+   preto nas sobras. Ao girar a tela ou mudar o tamanho da janela
+   entre celular e computador, os slides são montados de novo.
+
+   Cada slide leva ao link do banner (ou ao catálogo). Troca a cada
+   5 s e pausa com o mouse em cima, com foco ou com a aba oculta.
 ============================================================= */
 
 const CARROSSEL_INTERVALO_MS = 5000;
-const CARROSSEL_MAX_SLIDES = 6;
-
-// No celular, o primeiro slide é sempre o banner vertical da marca
-// (logo e slogan já fazem parte da arte)
+const CARROSSEL_MAX_SLIDES = 8;
 const CARROSSEL_MOBILE = window.matchMedia('(max-width: 860px)');
-const BANNER_MOBILE = {
-  src: '../assets/hero-mobile.webp',
-  alt: 'Haze Drip. Streetwear de verdade. Feito para quem vive, não para quem assiste.'
-};
+
+// Link do banner: só caminho da loja ou http(s) (a API já valida)
+function linkSeguroBanner(link) {
+  if (!link) return 'catalogo.html';
+  if (/^[a-z][a-z0-9+.-]*:/i.test(link) && !/^https?:\/\//i.test(link)) return 'catalogo.html';
+  return link;
+}
 
 async function montarCarrosselHome(imagemCampanha) {
 
@@ -337,68 +348,72 @@ async function montarCarrosselHome(imagemCampanha) {
     return;
   }
 
-  const imagens = [];
-
-  if (imagemCampanha) {
-    imagens.push(imagemCampanha);
-  }
+  let banners = [];
+  let produtos = [];
 
   try {
-    const resposta = await fetch(`${API_URL}/produtos/carrossel`);
-    if (resposta.ok) {
-      const produtos = await resposta.json();
-      produtos
-        .filter(produto => produto.imagem_principal)
-        .forEach(produto => imagens.push({ src: produto.imagem_principal, alt: produto.nome }));
-    }
+    const resposta = await fetch(`${API_URL}/banners`);
+    if (resposta.ok) banners = await resposta.json();
   } catch {
-    // Sem produtos do carrossel: segue com o que tiver
+    // Sem banners: tenta os produtos do carrossel
   }
 
-  if (imagens.length === 0) {
-    return; // mantém a imagem padrão do HTML (banner vertical no celular)
+  if (banners.length === 0) {
+    try {
+      const resposta = await fetch(`${API_URL}/produtos/carrossel`);
+      if (resposta.ok) produtos = (await resposta.json()).filter(produto => produto.imagem_principal);
+    } catch {
+      // Sem produtos do carrossel: segue com o que tiver
+    }
   }
 
-  if (CARROSSEL_MOBILE.matches) {
-    imagens.unshift(BANNER_MOBILE);
+  // Lista de slides para a tela atual (celular ou computador)
+  function slidesDaTela() {
+
+    const celular = CARROSSEL_MOBILE.matches;
+    const lista = [];
+
+    if (imagemCampanha) {
+      // Arte da campanha é horizontal: inteira no celular
+      lista.push({ src: imagemCampanha.src, alt: imagemCampanha.alt, link: null, inteira: celular });
+    }
+
+    if (banners.length > 0) {
+      banners
+        .filter(banner => (celular ? banner.mostrar_mobile : banner.mostrar_desktop))
+        .forEach(banner => {
+          const usaMobile = celular && banner.imagem_mobile_url;
+          lista.push({
+            src: usaMobile ? banner.imagem_mobile_url : banner.imagem_desktop_url,
+            alt: banner.titulo || 'Haze Drip',
+            link: banner.link,
+            inteira: celular && !usaMobile
+          });
+        });
+    } else {
+      produtos.forEach(produto => lista.push({
+        src: produto.imagem_principal,
+        alt: produto.nome,
+        link: null,
+        inteira: celular
+      }));
+    }
+
+    return lista.slice(0, CARROSSEL_MAX_SLIDES);
   }
 
-  const slidesDados = imagens.slice(0, CARROSSEL_MAX_SLIDES);
+  const htmlOriginal = link.innerHTML; // logo HAZE (sem nenhum slide)
+  const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  link.innerHTML = slidesDados.map((imagem, indice) => `
-    <img
-      class="hero-slide${indice === 0 ? ' ativo' : ''}"
-      src="${escaparHtml(otimizarImagem(imagem.src, 1200))}"
-      alt="${escaparHtml(imagem.alt)}"
-      ${indice === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}
-      decoding="async"
-      aria-hidden="${indice === 0 ? 'false' : 'true'}"
-    >`).join('');
-
-  const slides = [...link.querySelectorAll('.hero-slide')];
-
-  if (slides.length < 2) {
-    return;
-  }
-
-  pontos.innerHTML = slides.map((_, indice) => `
-    <button
-      type="button"
-      class="hero-dot${indice === 0 ? ' ativo' : ''}"
-      aria-label="Mostrar imagem ${indice + 1} de ${slides.length}"
-      aria-current="${indice === 0 ? 'true' : 'false'}"
-      data-slide="${indice}"
-    ></button>`).join('');
-  pontos.hidden = false;
-
-  const botoes = [...pontos.querySelectorAll('.hero-dot')];
+  let dados = [];
+  let slides = [];
+  let botoes = [];
   let atual = 0;
   let timer = null;
   let pausado = false;
 
-  const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   function mostrar(indice) {
+    if (slides.length === 0) return;
     atual = (indice + slides.length) % slides.length;
     slides.forEach((slide, i) => {
       slide.classList.toggle('ativo', i === atual);
@@ -408,6 +423,8 @@ async function montarCarrosselHome(imagemCampanha) {
       botao.classList.toggle('ativo', i === atual);
       botao.setAttribute('aria-current', i === atual ? 'true' : 'false');
     });
+    // O toque/clique leva ao link do banner que está na tela
+    link.setAttribute('href', linkSeguroBanner(dados[atual]?.link));
   }
 
   function parar() {
@@ -417,9 +434,59 @@ async function montarCarrosselHome(imagemCampanha) {
 
   function iniciar() {
     parar();
-    if (!semMovimento && !pausado && !document.hidden) {
+    if (slides.length > 1 && !semMovimento && !pausado && !document.hidden) {
       timer = setInterval(() => mostrar(atual + 1), CARROSSEL_INTERVALO_MS);
     }
+  }
+
+  function renderizar() {
+
+    parar();
+    dados = slidesDaTela();
+    atual = 0;
+
+    if (dados.length === 0) {
+      link.innerHTML = htmlOriginal;
+      link.setAttribute('href', 'catalogo.html');
+      slides = [];
+      botoes = [];
+      pontos.innerHTML = '';
+      pontos.hidden = true;
+      return;
+    }
+
+    const largura = CARROSSEL_MOBILE.matches ? 1080 : 1200;
+
+    link.innerHTML = dados.map((slide, indice) => `
+      <img
+        class="hero-slide${slide.inteira ? ' hero-slide--inteira' : ''}${indice === 0 ? ' ativo' : ''}"
+        src="${escaparHtml(otimizarImagem(slide.src, largura))}"
+        alt="${escaparHtml(slide.alt)}"
+        ${indice === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}
+        decoding="async"
+        aria-hidden="${indice === 0 ? 'false' : 'true'}"
+      >`).join('');
+
+    slides = [...link.querySelectorAll('.hero-slide')];
+
+    if (slides.length > 1) {
+      pontos.innerHTML = slides.map((_, indice) => `
+        <button
+          type="button"
+          class="hero-dot${indice === 0 ? ' ativo' : ''}"
+          aria-label="Mostrar imagem ${indice + 1} de ${slides.length}"
+          aria-current="${indice === 0 ? 'true' : 'false'}"
+          data-slide="${indice}"
+        ></button>`).join('');
+      pontos.hidden = false;
+    } else {
+      pontos.innerHTML = '';
+      pontos.hidden = true;
+    }
+
+    botoes = [...pontos.querySelectorAll('.hero-dot')];
+    mostrar(0);
+    iniciar();
   }
 
   pontos.addEventListener('click', evento => {
@@ -448,7 +515,10 @@ async function montarCarrosselHome(imagemCampanha) {
     }
   });
 
-  iniciar();
+  // Celular ⇄ computador: troca as imagens
+  CARROSSEL_MOBILE.addEventListener('change', renderizar);
+
+  renderizar();
 }
 
 
