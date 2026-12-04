@@ -3361,3 +3361,42 @@ body.menu-mobile-ativo{ overflow: hidden; }
     font-size: 10px;
   }
 }
+
+
+/* =============================================================
+   GRADE FIXA DE TAMANHOS (script.js: gradeDeTamanhos)
+   P, M, G, GG e G1 sempre visíveis. Tamanho sem estoque ou sem
+   cadastro: botão apagado com um "X" vermelho no canto.
+============================================================= */
+.size-btn{
+  position:relative; /* referência para o "X" */
+}
+
+.size-btn--esgotado,
+.size-btn--esgotado:disabled{
+  opacity:1;
+  text-decoration:none;
+  color:rgba(255, 255, 255, .28);
+  border-color:rgba(255, 92, 92, .45);
+}
+
+.size-btn--esgotado:hover{
+  border-color:rgba(255, 92, 92, .45);
+}
+
+/* "X" no canto superior esquerdo */
+.size-btn--esgotado::before{
+  content:"×";
+  position:absolute;
+  top:-1px;
+  left:-1px;
+  width:15px;
+  height:15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--red);
+  color:#fff;
+  font-size:12px;
+  line-height:1;
+}

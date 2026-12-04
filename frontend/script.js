@@ -1654,6 +1654,42 @@ cores.forEach((cor, index) => {
     
 
 
+    /*
+      Grade fixa de tamanhos: P, M, G, GG e G1 aparecem sempre, nesta
+      ordem, em todos os produtos de vestuário, não importa a ordem em
+      que o administrador cadastrou.
+      - Tamanho cadastrado e com estoque: botão disponível.
+      - Tamanho sem cadastro ou com estoque zerado: botão desabilitado,
+        com um "X" no canto (volta sozinho quando o estoque é abastecido).
+      - Tamanhos fora da grade (ex.: XG, 38) aparecem depois de G1.
+      - Produto sem nenhum tamanho da grade (ex.: boné "U") mostra só
+        os tamanhos dele, para não exibir P a G1 riscados à toa.
+    */
+    const TAMANHOS_FIXOS = ['P', 'M', 'G', 'GG', 'G1'];
+
+    const normalizarTamanho = tamanho =>
+      String(tamanho || '').trim().toUpperCase();
+
+    function gradeDeTamanhos(variacoesDaCor) {
+
+      const porTamanho = new Map(
+        variacoesDaCor.map(v => [normalizarTamanho(v.tamanho), v])
+      );
+
+      const temGradeFixa = TAMANHOS_FIXOS.some(t => porTamanho.has(t));
+
+      const extras = [...porTamanho.keys()]
+        .filter(t => !TAMANHOS_FIXOS.includes(t))
+        .map(t => ({ tamanho: porTamanho.get(t).tamanho, variacao: porTamanho.get(t) }));
+
+      if (!temGradeFixa) return extras;
+
+      return [
+        ...TAMANHOS_FIXOS.map(t => ({ tamanho: t, variacao: porTamanho.get(t) || null })),
+        ...extras
+      ];
+    }
+
     function montarTamanhos(corSelecionada) {
 
       tamanhosEl.innerHTML = '';
@@ -1662,16 +1698,22 @@ cores.forEach((cor, index) => {
         variacao => variacao.cor === corSelecionada
       );
 
-      variacoesDaCor.forEach(variacao => {
+      gradeDeTamanhos(variacoesDaCor).forEach(({ tamanho, variacao }) => {
 
         const botaoTamanho = document.createElement('button');
 
         botaoTamanho.type = 'button';
         botaoTamanho.className = 'size-btn';
-        botaoTamanho.textContent = variacao.tamanho;
+        botaoTamanho.textContent = tamanho;
 
-        if (Number(variacao.estoque) <= 0) {
+        // Sem cadastro ou sem estoque: desabilitado, com o "X" (CSS .size-btn--esgotado)
+        if (!variacao || Number(variacao.estoque) <= 0) {
           botaoTamanho.disabled = true;
+          botaoTamanho.classList.add('size-btn--esgotado');
+          botaoTamanho.setAttribute('aria-label', `Tamanho ${tamanho} esgotado`);
+          botaoTamanho.title = 'Esgotado';
+          tamanhosEl.appendChild(botaoTamanho);
+          return;
         }
 
         botaoTamanho.addEventListener('click', () => {
