@@ -79,6 +79,14 @@ async function resetarBanco() {
   await db.query('SET FOREIGN_KEY_CHECKS = 1');
 
   await migrar({ silencioso: true });
+
+  /*
+    A migração 015 cadastra uma regra de frete por estado. Os testes
+    de checkout contam com a regra padrão (R$ 25, grátis acima de
+    R$ 399), então ela é a única regra no começo de cada arquivo.
+    A tabela por estado tem teste próprio (frete-estados.test.js).
+  */
+  await db.query('DELETE FROM frete_regras WHERE uf IS NOT NULL AND cep_inicio IS NULL');
 }
 
 
