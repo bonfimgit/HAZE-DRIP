@@ -3400,3 +3400,15 @@ body.menu-mobile-ativo{ overflow: hidden; }
   font-size:12px;
   line-height:1;
 }
+
+
+/* =============================================================
+   DESCRIÇÃO DO PRODUTO — MESMAS QUEBRAS DE LINHA DO PAINEL
+   O texto digitado em "Descrição" (cadastro/edição do produto)
+   aparece na loja com as mesmas linhas e listas: cada Enter vira
+   uma nova linha. Espaços repetidos continuam juntos.
+============================================================= */
+#produto-descricao,
+#produto-descricao-completa {
+  white-space: pre-line;
+}
