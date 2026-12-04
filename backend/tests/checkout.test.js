@@ -541,9 +541,14 @@ test('checkout cria pedido e link de pagamento da InfinitePay; acompanhamento po
   const outro = await api.post('/checkout', { ...corpo, cliente: { ...corpo.cliente, email: 'outro@teste.com' } });
   assert.equal(outro.status, 409);
 
-  // E-mail com link do pagamento
-  await aguardar();
-  assert.ok(enviadosEmTeste.some(e => e.assunto.includes(`Pedido #${id}`)));
+  // E-mail com link do pagamento. Sai pela fila em segundo plano:
+  // espera até 3 s (em vez de um tempo fixo curto, que falhava às
+  // vezes no CI com a máquina mais lenta)
+  const temEmail = () => enviadosEmTeste.some(e => e.assunto.includes(`Pedido #${id}`));
+  for (let i = 0; i < 20 && !temEmail(); i++) {
+    await aguardar();
+  }
+  assert.ok(temEmail());
 });
 
 test('webhook em endereço https é enviado para a InfinitePay', async () => {
